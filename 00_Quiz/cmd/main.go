@@ -3,24 +3,33 @@ package main
 import (
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/xuri/excelize/v2"
 )
 
-func main() {
+var count = 0
+
+func takeText() {
 	f, err := excelize.OpenFile("temp/Quiz.xlsx")
 	errorLog(err)
 
 	rows, err := f.GetRows("Sheet1")
-	count := 0
+	errorLog(err)
+
+	count = 0 // FIX: use global variable
+
 	for _, row := range rows {
+
 		first := row[0]
 		second := row[1]
+
 		num, _ := strconv.Atoi(second)
 
 		fmt.Println("Question:", first)
+
 		var answer int
-		fmt.Println("Enter Your Anser: ")
+		fmt.Print("Enter Your Answer: ")
 		fmt.Scan(&answer)
 
 		if answer == num {
@@ -28,13 +37,18 @@ func main() {
 		}
 	}
 
-	fmt.Printf("Your Final Score %v", count)
+	fmt.Printf("Your Final Score (inside function): %v\n", count)
+}
 
+func main() {
+
+	go takeText()
+	time.Sleep(5 * time.Second)
+	fmt.Printf("Total Score: %v\n", count)
 }
 
 func errorLog(err error) {
 	if err != nil {
 		fmt.Println(err)
-		return
 	}
 }
